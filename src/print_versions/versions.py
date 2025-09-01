@@ -1,4 +1,4 @@
-from importlib.metadata import version
+from importlib.metadata import version, distributions
 
 _skip = ["IPython", "print_versions"]
 
@@ -20,6 +20,37 @@ def get_versions(_globals, skip=_skip):
     return versions
 
 
+def get_all_installed_versions(skip=_skip):
+    """Get versions of all installed packages."""
+    skip_modules = set(skip or [])
+    versions = {}
+    
+    for dist in distributions():
+        name = dist.metadata["Name"]
+        if name not in skip_modules:
+            try:
+                versions[name] = dist.version
+            except:
+                pass
+    
+    return versions
+
+
 def print_versions(_globals, skip=_skip):
     for [n, v] in get_versions(_globals, skip=skip).items():
-        print(f"{n}=={v}")
+        print(f"{n}={v}")
+
+
+def print_all_installed_versions(skip=_skip):
+    """Print versions of all installed packages."""
+    versions = get_all_installed_versions(skip=skip)
+    for name, version in sorted(versions.items()):
+        print(f"{name}={version}")
+
+
+def print_combined_versions(_globals, skip=_skip):
+    """Print both imported module versions and all installed package versions."""
+    print("=== Imported Modules ===")
+    print_versions(_globals, skip=skip)
+    print("\n=== All Installed Packages ===")
+    print_all_installed_versions(skip=skip)
