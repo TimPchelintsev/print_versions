@@ -21,6 +21,47 @@ def test_get_all_installed_versions():
     assert len(versions) > 0
     # Should not contain skipped packages
     assert "print_versions" not in versions
+    # Should be sorted alphabetically by package name (case-insensitive)
+    package_names = list(versions.keys())
+    sorted_names = sorted(package_names, key=str.lower)
+    assert package_names == sorted_names, f"Package names should be sorted case-insensitively, got: {package_names[:10]}"
+
+
+def test_get_all_installed_versions_with_only():
+    """Test that we can filter to only specific packages."""
+    # Test with a few common packages that should exist
+    only_packages = ["numpy", "pandas", "requests"]
+    versions = get_all_installed_versions(only=only_packages)
+    
+    # Should only contain the specified packages
+    assert set(versions.keys()) == set(only_packages)
+    # Should be sorted alphabetically (case-insensitive)
+    package_names = list(versions.keys())
+    sorted_names = sorted(package_names, key=str.lower)
+    assert package_names == sorted_names, f"Package names should be sorted case-insensitively, got: {package_names}"
+    
+    # Should contain version information
+    for package in only_packages:
+        assert package in versions
+        assert isinstance(versions[package], str)
+        assert len(versions[package]) > 0
+
+
+def test_get_all_installed_versions_with_skip_and_only():
+    """Test that skip and only work together correctly."""
+    skip_packages = ["print_versions"]
+    only_packages = ["numpy", "pandas", "requests", "print_versions"]
+    versions = get_all_installed_versions(skip=skip_packages, only=only_packages)
+    
+    # Should not contain skipped packages
+    assert "print_versions" not in versions
+    # Should only contain packages from only list (minus skipped ones)
+    expected_packages = {"numpy", "pandas", "requests"}
+    assert set(versions.keys()) == expected_packages
+    # Should be sorted
+    package_names = list(versions.keys())
+    sorted_names = sorted(package_names, key=str.lower)
+    assert package_names == sorted_names
 
 
 def test_print_all_installed_versions(capsys):
