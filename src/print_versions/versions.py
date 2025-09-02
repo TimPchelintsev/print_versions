@@ -34,8 +34,7 @@ def get_all_installed_versions(skip=_skip, only=_only):
             if only_modules and name not in only_modules:
                 continue
             try:
-                versions[name] = dist.version
-            except:
+            except Exception:
                 pass
     
     # Return dictionary sorted alphabetically by package name (case-insensitive)
